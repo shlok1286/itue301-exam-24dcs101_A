@@ -1,0 +1,391 @@
+:root {
+  color-scheme: light;
+
+  --paper: #FFF9E8;
+  --paper-2: #F4EBCF;
+  --ink: #0B0B0A;
+  --ink-soft: #4A463B;
+  --orange: #FF6600;
+  --orange-soft: #FFE3D0;
+
+  --status-booked: #D9CFA8;
+  --status-in-transit: #F2B01E;
+  --status-out-for-delivery: #FF6600;
+  --status-delivered: #3E7B4F;
+  --status-cancelled: #8A8578;
+
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-body: Arial, Helvetica, sans-serif;
+  --font-mono: ui-monospace, "Courier New", Courier, monospace;
+
+  --transition: 150ms ease;
+  --max-width: 1100px;
+
+  accent-color: var(--orange);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+::selection {
+  background-color: var(--orange);
+  color: var(--ink);
+}
+
+html {
+  font-size: 16px;
+  background-color: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+  margin-top: 0;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+  line-height: 1.15;
+  margin-bottom: 6px;
+}
+
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  margin-bottom: 6px;
+}
+
+p {
+  margin-top: 0;
+}
+
+a,
+a:visited {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: outline var(--transition), opacity var(--transition);
+}
+
+a:hover {
+  opacity: 0.78;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  accent-color: var(--orange);
+}
+
+/* Mono utility */
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
+}
+
+/* App Shell */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--paper);
+}
+
+.main-container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 28px 16px 48px;
+  flex: 1;
+}
+
+.site-footer {
+  border-top: 1px solid var(--ink);
+  background-color: var(--paper-2);
+  padding: 16px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+/* Ticket Card Base */
+.ticket-card {
+  position: relative;
+  background-color: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 5px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.ticket-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  background-color: var(--paper-2);
+  border-bottom: 1px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.ticket-body {
+  padding: 20px 18px;
+}
+
+.ticket-divider {
+  border: 0;
+  border-top: 1px dashed var(--ink);
+  margin: 16px 0;
+}
+
+.ticket-perforated-bottom {
+  position: relative;
+  padding-bottom: 14px;
+}
+
+.ticket-perforated-bottom::after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 8px;
+  background-image:
+    linear-gradient(135deg, var(--paper) 50%, transparent 50%),
+    linear-gradient(225deg, var(--paper) 50%, transparent 50%);
+  background-position: 0 0;
+  background-size: 14px 8px;
+  background-repeat: repeat-x;
+  border-top: 1px dashed var(--ink);
+}
+
+/* Buttons */
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 30px;
+  border: 1px solid var(--ink);
+  padding: 10px 18px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  text-decoration: none;
+  transition: outline var(--transition), background-color var(--transition), color var(--transition), transform var(--transition);
+}
+
+.btn-pill:hover:not(:disabled) {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+
+.btn-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.btn-accent {
+  background-color: var(--orange);
+  color: var(--ink);
+}
+
+.btn-secondary {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* Form Controls */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.field-input,
+.field-select {
+  width: 100%;
+  padding: 10px 12px;
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  transition: outline var(--transition), background-color var(--transition);
+}
+
+.field-input:focus,
+.field-select:focus {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.field-input:disabled,
+.field-select:disabled {
+  background-color: var(--paper-2);
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.field-hint {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+/* Alerts & Error Box */
+.error-box {
+  border: 1px dashed var(--ink);
+  border-radius: 4px;
+  background-color: var(--orange-soft);
+  color: var(--ink);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.error-box-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.error-box-msg {
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.success-ticket {
+  border: 1.5px dashed var(--ink);
+  border-radius: 4px;
+  background-color: var(--paper-2);
+  color: var(--ink);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Status Stamp Badge */
+.status-stamp {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+/* Spinner & Loading State */
+.loading-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 16px;
+  border: 1px dashed var(--ink);
+  border-radius: 5px;
+  background-color: var(--paper-2);
+  color: var(--ink);
+}
+
+.spin-icon {
+  animation: ticket-spin 0.8s linear infinite;
+}
+
+@keyframes ticket-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.page-subtitle {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

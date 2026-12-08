@@ -64,8 +64,22 @@ router.post('/', authGuard, authorize('customer'), validateParcel, async (req, r
   }
 });
 
+// GET /api/v1/parcels (Agent: list all parcels to update status)
+router.get('/', authGuard, authorize('agent'), async (req, res, next) => {
+  try {
+    const parcels = await Parcel.find()
+      .sort({ createdAt: -1 })
+      .populate('originHubId', 'name city')
+      .populate('customerId', 'name email');
+
+    return res.status(200).json({ success: true, parcels });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // GET /api/v1/parcels/my
-router.get('/my', authGuard, authorize('customer'), async (req, res, next) => {
+router.get('/my', authGuard, authorize('customer', 'admin'), async (req, res, next) => {
   try {
     const parcels = await Parcel.find({ customerId: req.user.id })
       .sort({ createdAt: -1 })
