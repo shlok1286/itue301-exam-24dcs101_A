@@ -1,52 +1,124 @@
-# SwiftParcel – Courier Booking & Tracking System
+# SWIFTPARCEL – COURIER BOOKING & TRACKING SYSTEM
 
-CSPIT, CHARUSAT — ITUE301 AWDF Practical Exam (Set A)
+### ITUE301 – Advanced Web Development Frameworks (AWDF)
+**CSPIT, CHARUSAT | Practical Examination – Set A**
 
-## MongoDB Setup
+---
 
-1. Ensure MongoDB Community Server is running locally (default URI: `mongodb://127.0.0.1:27017/swiftparcel`) or create a MongoDB Atlas cluster and copy its connection string.
-2. Copy `.env.example` to `backend/.env` and fill in `MONGO_URI`, `JWT_SECRET`, and `PORT`:
-   ```env
-   MONGO_URI=mongodb://127.0.0.1:27017/swiftparcel
-   JWT_SECRET=replace_with_a_secure_secret
-   PORT=5000
-   ```
-   > Never commit `.env` to version control; `.gitignore` already excludes `.env` and `backend/.env`.
+## Student Details
 
-## Seeding Hubs & Demo Users
+| Particular | Details |
+|---|---|
+| Enrollment Number | **24DCS101** |
+| Student | **Shlok Piprodiya** |
+| Course | ITUE301 – Advanced Web Development Frameworks |
+| Examination | Practical Examination – Set A |
+| Project Title | SwiftParcel – Courier Booking & Tracking System |
+| Technology Stack | React (Vite), Node.js, Express.js, MongoDB |
 
-From the `backend` directory, run the idempotent seed script to upsert the 4 hubs (with `Surat Maintenance Hub` set to `isOperational: false`) and the 3 demo accounts:
+**Performed and implemented by: 24DCS101**
+
+---
+
+## 1. Project Overview
+
+SwiftParcel is a courier booking and tracking application developed as part of the ITUE301 Advanced Web Development Frameworks practical examination (Set A).
+
+The application provides a platform for customers to register, authenticate, book courier parcels, and track their delivery status. It also includes role-based access for delivery agents.
+
+The project demonstrates frontend development, RESTful API integration, authentication, database management, middleware, caching, event-driven programming, and application scalability.
+
+### Technology Stack
+
+- **Frontend:** React.js, Vite, React Router, Context API, Fetch API, CSS
+- **Backend:** Node.js, Express.js
+- **Database:** MongoDB with Mongoose
+- **Authentication:** JSON Web Tokens (JWT)
+- **Password Security:** bcrypt
+- **Caching:** node-cache
+- **Event Handling:** Node.js EventEmitter
+
+---
+
+## 2. MongoDB Configuration
+
+Ensure MongoDB Community Server is installed and running locally, or configure a MongoDB Atlas cluster.
+
+Default database connection:
+
+```env
+MONGO_URI=mongodb://127.0.0.1:27017/swiftparcel
+JWT_SECRET=replace_with_a_secure_secret
+PORT=5000
+```
+
+Create the backend environment file by copying `.env.example` to `backend/.env` and configuring the required variables.
+
+**Security Note:** The `.env` file contains sensitive credentials and must never be committed to GitHub. The project `.gitignore` excludes environment files and dependencies.
+
+---
+
+## 3. Database Seeding
+
+The database seed script initializes the application with four predefined hubs and three demonstration user accounts.
+
+Run the following commands from the project root:
 
 ```bash
 cd backend
+npm install
 npm run seed
 ```
 
-## Demo Credentials
+The seed operation uses upsert functionality to avoid deleting existing customer and parcel records.
 
-> **Note:** These demo credentials are for local demo and exam use only.
+### Predefined Hubs
+
+| Hub Name | City | Operational Status |
+|---|---|---|
+| CHARUSAT Changa Hub | Anand | Operational |
+| Ahmedabad Central Hub | Ahmedabad | Operational |
+| Vadodara Express Hub | Vadodara | Operational |
+| Surat Maintenance Hub | Surat | Non-operational |
+
+### Demo User Credentials
+
+These accounts are provided for local development and practical examination testing.
 
 | Role | Email | Password |
-| --- | --- | --- |
-| `customer` | `customer@swiftparcel.com` | `Customer@1234` |
-| `agent` | `agent@swiftparcel.com` | `Agent@1234` |
-| `admin` | `admin@swiftparcel.com` | `Admin@1234` |
+|---|---|---|
+| Customer | customer@swiftparcel.com | Customer@1234 |
+| Agent | agent@swiftparcel.com | Agent@1234 |
+| Admin | admin@swiftparcel.com | Admin@1234 |
 
-## Creating an Agent Account
+---
 
-Registration (`POST /api/v1/auth/register`) always assigns `role: 'customer'`. To promote a user to an agent, register the user first and then update their `role` directly in MongoDB:
+## 4. Agent Account Configuration
 
-```js
-// In mongosh (connected to the swiftparcel database)
+The registration endpoint:
+
+```http
+POST /api/v1/auth/register
+```
+
+automatically assigns the `customer` role to newly registered users.
+
+To promote an existing user to an agent, update the user's role directly in MongoDB:
+
+```javascript
 db.customers.updateOne(
   { email: "agent@example.com" },
   { $set: { role: "agent" } }
 )
 ```
 
-You can also edit the `role` field from `"customer"` to `"agent"` directly in MongoDB Compass.
+Alternatively, update the role through MongoDB Compass.
 
-## Backend Run Steps
+---
+
+## 5. Backend Execution
+
+Navigate to the backend directory:
 
 ```bash
 cd backend
@@ -54,54 +126,163 @@ npm install
 npm start
 ```
 
-The server listens on `PORT` from `backend/.env` (default `5000`) under the `/api/v1` base path.
+The backend server runs on port `5000` by default.
 
-- `GET /api/v1/parcels` (agent-only): lists all parcels sorted newest-first so agents can update delivery statuses.
+**Base API URL:**
 
-## Richardson Maturity Model Level
+```text
+http://localhost:5000/api/v1
+```
 
-**Level 2 (HTTP Verbs & Status Codes over Resource URIs)**
+### Agent Parcel Endpoint
 
-The API exposes distinct noun-based resource URIs (`/api/v1/hubs`, `/api/v1/parcels`, `/api/v1/parcels/:id/cancel`) and uses standard HTTP methods (`GET`, `POST`, `PATCH`) with semantic status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`). It does not reach Level 3 because responses do not include HATEOAS hypermedia links to drive state transitions.
+```http
+GET /api/v1/parcels
+```
 
-## Cache Timing Benchmark (`GET /api/v1/hubs`)
+This agent-protected endpoint retrieves parcels sorted by newest-first, allowing authorized agents to manage parcel delivery statuses.
 
-Measure 3 cache `MISS` requests (first request or immediately after `PATCH /api/v1/hubs/:id` invalidates the cache) and 3 cache `HIT` requests in Postman, checking the `X-Cache` response header:
+---
 
-| Request # | `X-Cache: MISS` (ms) | `X-Cache: HIT` (ms) |
-| --- | --- | --- |
-| 1 | | |
-| 2 | | |
-| 3 | | |
-| **Average** | | |
+## 6. Frontend Execution
 
-**Interpretation:** Cache `HIT` responses are significantly faster than `MISS` responses because serving pre-serialized hub data directly from in-memory `node-cache` avoids MongoDB network round-trips, query parsing, and disk/collection reads.
+The frontend is developed using React and Vite, with React Router for navigation, Context API for authentication state management, and Fetch API for backend communication.
 
-## Scaling Analysis
+### Environment Configuration
 
-When 3 backend instances sit behind a load balancer, in-process `node-cache` breaks cache consistency because each instance keeps its own isolated memory—invalidating `'hubs:all'` via `PATCH /api/v1/hubs/:id` on instance 1 leaves stale data on instances 2 and 3 until their 60s TTL expires. Similarly, an in-process `EventEmitter` only fires listeners inside the instance that handled `POST /api/v1/parcels`, so asynchronous tasks cannot be distributed across workers and any pending 2-second notification is lost if that instance restarts or crashes. Following stateless service design, shared mutable state and side-effect coordination must be externalized: replace `node-cache` with a centralized distributed cache such as **Redis**, and replace the in-process `EventEmitter` with a durable message queue/broker such as **RabbitMQ**, **BullMQ (Redis)**, or **Apache Kafka**.
+Create `frontend/.env` using the provided example:
 
+```env
+VITE_API_URL=http://localhost:5000
+```
 
-## Frontend Run Steps
+### Installation and Execution
 
-1. Copy `frontend/.env.example` to `frontend/.env`:
-   ```env
-   VITE_API_URL=http://localhost:5000
-   ```
-2. Install dependencies and start the Vite development server:
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
-3. To create a production build and verify code splitting (separate `AgentPanel` chunk):
-   ```bash
-   npm run build
-   ```
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-## Main JS Bundle Size
+Vite starts the frontend development server, normally at:
 
-| Build State | Main JS Bundle Size (kB) |
-| --- | --- |
-| Before lazy loading | |
-| After lazy loading | |
+```text
+http://localhost:5173
+```
+
+### Production Build
+
+To generate and verify the optimized production build:
+
+```bash
+npm run build
+```
+
+The production build uses React lazy loading and Suspense to load the Agent Panel separately from the main JavaScript bundle.
+
+---
+
+## 7. Richardson Maturity Model
+
+**Achieved Level: Level 2 – HTTP Verbs and Resource-Based URIs**
+
+The SwiftParcel REST API follows Level 2 of the Richardson Maturity Model.
+
+The application uses resource-oriented endpoints and appropriate HTTP methods:
+
+| HTTP Method | Purpose |
+|---|---|
+| GET | Retrieve resources |
+| POST | Create new resources |
+| PATCH | Partially update existing resources |
+
+The API also uses semantic HTTP status codes, including:
+
+`200`, `201`, `400`, `401`, `403`, `404`, `409`, and `500`.
+
+The application does not achieve Level 3 because its responses do not provide HATEOAS hypermedia links to guide clients through available state transitions.
+
+---
+
+## 8. Cache Timing Benchmark
+
+**API Tested:** `GET /api/v1/hubs`
+
+The caching implementation uses `node-cache` to reduce repeated database queries.
+
+Three cache MISS requests and three cache HIT requests should be measured using Postman. The `X-Cache` response header identifies the cache status.
+
+### Performance Measurement Table
+
+| Request | Cache MISS (ms) | Cache HIT (ms) |
+|---|---:|---:|
+| Request 1 | Pending measurement | Pending measurement |
+| Request 2 | Pending measurement | Pending measurement |
+| Request 3 | Pending measurement | Pending measurement |
+| **Average** | **Pending measurement** | **Pending measurement** |
+
+**Performance Interpretation:**
+
+Cache HIT requests are expected to be faster than cache MISS requests because cached responses are served from in-memory storage instead of repeatedly querying MongoDB.
+
+The actual performance improvement must be established using measured response times rather than assumed values.
+
+---
+
+## 9. Scaling Analysis
+
+When three backend instances operate behind a load balancer, in-process caching introduces cache consistency problems.
+
+Each instance maintains its own isolated `node-cache` memory. Consequently, invalidating the `hubs:all` cache on one instance does not automatically invalidate cached data on the other instances.
+
+Similarly, an in-process EventEmitter only communicates with listeners within the same Node.js process. This limits distributed event handling and introduces the risk of losing pending notifications if an instance crashes or restarts.
+
+### Proposed Solutions
+
+| Existing Limitation | Proposed Solution |
+|---|---|
+| Instance-specific cache storage | Redis distributed caching |
+| Inconsistent cache invalidation | Centralized cache invalidation |
+| Process-local event communication | RabbitMQ, BullMQ or Apache Kafka |
+| Loss of pending asynchronous tasks | Durable message queues |
+
+Adopting Redis and a distributed message broker would improve consistency, reliability, and scalability across multiple backend instances.
+
+---
+
+## 10. Frontend Code Splitting and Bundle Analysis
+
+The frontend uses `React.lazy()` and `Suspense` to implement lazy loading for the Agent Panel.
+
+This separates the Agent Panel code from the main JavaScript bundle and loads it only when the corresponding route is accessed.
+
+### Main JavaScript Bundle Size Comparison
+
+| Build Configuration | Main JS Bundle Size (kB) |
+|---|---:|
+| Before Lazy Loading | To be measured |
+| After Lazy Loading | To be measured |
+
+**Measurement Note:** Record the actual compressed or uncompressed JavaScript asset sizes consistently for both builds. Use the same measurement method for a valid comparison.
+
+---
+
+## 11. Conclusion
+
+The SwiftParcel Courier Booking & Tracking System was developed and implemented as part of the ITUE301 Advanced Web Development Frameworks practical examination (Set A).
+
+The project demonstrates the integration of a React-based frontend with a Node.js and Express backend, supported by MongoDB for persistent data storage.
+
+The implementation covers authentication, role-based authorization, RESTful API development, database operations, caching, event-driven programming, frontend routing, and lazy loading.
+
+Through this practical implementation, the concepts of modern web application development, REST architecture, performance optimization, and distributed system scalability are demonstrated.
+
+---
+
+**Project Performed and Submitted By**
+
+**Enrollment Number: 24DCS101**
+
+CSPIT, CHARUSAT
+
+**ITUE301 – Advanced Web Development Frameworks | Practical Examination – Set A**
